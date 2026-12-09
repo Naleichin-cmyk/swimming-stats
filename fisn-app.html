@@ -106,9 +106,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]'
 let NEWS={};
 async function loadNews(lang){
   if(NEWS[lang])return NEWS[lang];
-  const base=SITE+'/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date,link,title,excerpt,_links,_embedded';
+  const base=SITE+'/wp-json/wp/v2/posts?per_page=50&_embed=wp:featuredmedia&_fields=id,date,link,title,excerpt,_links,_embedded';
   let r=await fetch(base+'&lang='+lang);if(!r.ok)r=await fetch(base);if(!r.ok)throw new Error(r.status);
-  const j=await r.json();NEWS[lang]=j.map(p=>{const m=p._embedded&&p._embedded['wp:featuredmedia']&&p._embedded['wp:featuredmedia'][0];const sz=m&&m.media_details&&m.media_details.sizes;
+  let j=await r.json();const ro=x=>/swimmingmoldova\.com\/ro\//.test(x.link||'');const f=j.filter(x=>lang==='ro'?ro(x):!ro(x));if(f.length)j=f;j=j.slice(0,20);NEWS[lang]=j.map(p=>{const m=p._embedded&&p._embedded['wp:featuredmedia']&&p._embedded['wp:featuredmedia'][0];const sz=m&&m.media_details&&m.media_details.sizes;
     return {link:p.link,date:p.date,title:strip(p.title&&p.title.rendered),ex:strip(p.excerpt&&p.excerpt.rendered).replace(/\[…\]|\[\.\.\.\]/g,'…'),img:sz?((sz.medium_large||sz.large||sz.medium||{}).source_url||m.source_url):(m&&m.source_url)}});
   return NEWS[lang];
 }
@@ -153,7 +153,7 @@ function rRat(el){
 }
 /* ---- more ---- */
 function rMore(el){const l=L();el.innerHTML=
-  `<a class="lk" href="${SITE}/${S.lang==='ru'?'ru/':''}"><span>🌐</span><div>${l.site}<small>swimmingmoldova.com</small></div></a>`+
+  `<a class="lk" href="${SITE}/${S.lang==='ro'?'ro/':''}"><span>🌐</span><div>${l.site}<small>swimmingmoldova.com</small></div></a>`+
   `<a class="lk" href="${STATS}"><span>📊</span><div>${l.stats}<small>${l.statsd}</small></div></a>`+
   `<a class="lk" href="${STATS}recorduri-rating-rm.html"><span>🏆</span><div>${l.recp}</div></a>`+
   `<a class="lk" href="${CHANNEL}"><span>✈️</span><div>${l.chan}<small>${l.chand}</small></div></a>`+
